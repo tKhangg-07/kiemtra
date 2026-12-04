@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Danh sách sản phẩm & Tìm kiếm</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --error-bg: #fef2f2;
+      --error-text: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Thanh tìm kiếm */
+    .search-box {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* Lưới sản phẩm Responsive bằng CSS Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .product-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+    }
+
+    .product-category {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .product-name {
+      font-size: 1.125rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .product-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .product-price {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #059669;
+    }
+
+    /* Thông báo lỗi khi không tìm thấy */
+    .empty-message {
+      display: none;
+      text-align: center;
+      padding: 2rem;
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      font-weight: 500;
+      margin-top: 1rem;
+    }
+
+    .empty-message.visible {
+      display: block;
+    }
+
+    .home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: #1e293b;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.home-btn:hover {
+  background-color: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Danh Sách Sản Phẩm Công Nghệ</h1>
+      <div class="search-box">
+        <input
+          type="search"
+          id="searchInput"
+          placeholder="Nhập tên sản phẩm cần tìm (VD: MacBook, Chuột...)"
+          aria-label="Tìm kiếm sản phẩm"
+        />
+      </div>
+    </header>
+
+    <main>
+      <div id="productGrid" class="product-grid"></div>
+      <div id="emptyMessage" class="empty-message" role="alert"></div>
+    </main>
+  </div>
+
+  <script>
+    // 1. Dữ liệu mảng sản phẩm (6 sản phẩm)
+    const products = [
+      {
+        id: 1,
+        name: "MacBook Air M3 13 inch",
+        category: "Laptop",
+        price: 27990000,
+        description: "Chip Apple M3 mạnh mẽ, thiết kế mỏng nhẹ, pin lên tới 18 giờ."
+      },
+      {
+        id: 2,
+        name: "Bàn phím cơ Keychron K2 Pro",
+        category: "Phụ kiện",
+        price: 2150000,
+        description: "Layout 75%, hỗ trợ QMK/VIA, kết nối Bluetooth và dây USB-C."
+      },
+      {
+        id: 3,
+        name: "Chuột không dây Logitech MX Master 3S",
+        category: "Phụ kiện",
+        price: 2490000,
+        description: "Cảm biến 8000 DPI, cuộn từ tính siêu êm, đa thiết bị."
+      },
+      {
+        id: 4,
+        name: "Màn hình Dell UltraSharp U2723QE",
+        category: "Màn hình",
+        price: 13500000,
+        description: "27 inch 4K IPS Black, độ phủ màu 98% DCI-P3, cổng USB-C 90W."
+      },
+      {
+        id: 5,
+        name: "Tai nghe Sony WH-1000XM5",
+        category: "Âm thanh",
+        price: 6990000,
+        description: "Chống ồn chủ động hàng đầu, âm thanh Hi-Res, đàm thoại rõ nét."
+      },
+      {
+        id: 6,
+        name: "Ổ cứng di động Samsung T7 Shield 1TB",
+        category: "Lưu trữ",
+        price: 2650000,
+        description: "Tốc độ đọc/ghi 1050MB/s, chống nước và bụi chuẩn IP65."
+      }
+    ];
+
+    const productGrid = document.getElementById("productGrid");
+    const searchInput = document.getElementById("searchInput");
+    const emptyMessage = document.getElementById("emptyMessage");
+
+    // Định dạng tiền tệ VNĐ
+    const formatCurrency = (amount) =>
+      new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(amount);
+
+    // 2. Hàm render danh sách an toàn (chống XSS)
+    function renderProducts(list, keyword = "") {
+      productGrid.innerHTML = "";
+
+      if (list.length === 0) {
+        emptyMessage.textContent = `Không tìm thấy sản phẩm nào khớp với từ khóa "${keyword}".`;
+        emptyMessage.classList.add("visible");
+        return;
+      }
+
+      emptyMessage.classList.remove("visible");
+      emptyMessage.textContent = "";
+
+      // Sử dụng DocumentFragment để giảm số lần Reflow/Repaint trên DOM
+      const fragment = document.createDocumentFragment();
+
+      list.forEach((product) => {
+        const card = document.createElement("article");
+        card.className = "product-card";
+
+        const topSection = document.createElement("div");
+
+        const categoryEl = document.createElement("div");
+        categoryEl.className = "product-category";
+        categoryEl.textContent = product.category;
+
+        const nameEl = document.createElement("h2");
+        nameEl.className = "product-name";
+        nameEl.textContent = product.name;
+
+        const descEl = document.createElement("p");
+        descEl.className = "product-desc";
+        descEl.textContent = product.description;
+
+        topSection.append(categoryEl, nameEl, descEl);
+
+        const priceEl = document.createElement("div");
+        priceEl.className = "product-price";
+        priceEl.textContent = formatCurrency(product.price);
+
+        card.append(topSection, priceEl);
+        fragment.appendChild(card);
+      });
+
+      productGrid.appendChild(fragment);
+    }
+
+    // 3. Hàm Debounce tối ưu hiệu năng tìm kiếm
+    function debounce(fn, delay = 250) {
+      let timerId;
+      return (...args) => {
+        clearTimeout(timerId);
+        timerId = setTimeout(() => fn(...args), delay);
+      };
+    }
+
+    // 4. Hàm xử lý tìm kiếm
+    function handleSearch(event) {
+      const rawValue = event.target.value;
+      // Chuẩn hóa chuỗi: xóa khoảng trắng thừa hai đầu và đưa về chữ thường
+      const normalizedQuery = rawValue.trim().toLowerCase();
+
+      if (!normalizedQuery) {
+        renderProducts(products);
+        return;
+      }
+
+      const filteredProducts = products.filter((product) =>
+        product.name.toLowerCase().includes(normalizedQuery)
+      );
+
+      renderProducts(filteredProducts, rawValue.trim());
+    }
+
+    // Lắng nghe sự kiện nhập liệu kết hợp debounce
+    searchInput.addEventListener("input", debounce(handleSearch, 200));
+
+    // Hiển thị danh sách ban đầu khi tải trang
+    renderProducts(products);
+  </script>
+
+  <a href="index.html" class="home-btn">← Quay về trang chủ</a>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài tập 36 - Mini Game Hứng Táo</title>
+  <link rel="stylesheet" href="bai36.css" />
+</head>
+<body>
+  <div class="wrapper">
+    <header class="top-bar">
+      <a href="index.html" class="back-link">← Trang chủ</a>
+      <h1>🍎 Game Hứng Táo</h1>
+    </header>
+
+    <div class="hud">
+      <div class="stat">Điểm số: <strong id="score">0</strong></div>
+      <div class="stat">Mạng sống: <strong id="lives">3</strong> ❤️</div>
+      <button type="button" id="startBtn" class="btn-start">Bắt đầu</button>
+    </div>
+
+    <!-- Khung game 500x400 -->
+    <div id="game-container">
+      <div id="apple" aria-label="Quả táo">🍎</div>
+      <div id="basket" aria-label="Giỏ hứng"></div>
+
+      <!-- Màn hình phủ khi chưa chơi / Game Over -->
+      <div id="overlay" class="overlay visible">
+        <h2 id="overlayTitle">Sẵn sàng hứng táo!</h2>
+        <p id="overlayDesc">Dùng phím mũi tên <strong>←</strong> và <strong>→</strong> để di chuyển giỏ.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="bai36.js" defer></script>
+
+  <a href="index.html" class="home-btn">← Quay về trang chủ</a>
+</body>
+</html>
